@@ -1,11 +1,11 @@
 package org.soren.bunkies;
 
 import com.destroystokyo.paper.event.player.PlayerArmorChangeEvent;
+
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
-import org.bukkit.GameMode;
-import org.bukkit.Location;
-import org.bukkit.Material;
+
+import org.bukkit.*;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Entity;
@@ -27,7 +27,11 @@ import org.bukkit.scoreboard.Team;
 import org.soren.bunkies.managers.*;
 
 
+
+
 public class modListener implements Listener {
+    static FileConfiguration config = JavaPlugin.getPlugin(Bunkies2.class).getConfig();
+
 
     @EventHandler
     public void onEquipArmour(PlayerArmorChangeEvent event) {
@@ -37,6 +41,12 @@ public class modListener implements Listener {
     @EventHandler
     public void playerDamage(EntityDamageByEntityEvent event) {
         if (GameManager.getGameStatus() == 0) {
+            event.setCancelled(true);
+        }
+        if (!(event.getDamager() instanceof Player attacker)) {
+            return;
+        }
+        if(attacker.getGameMode() == GameMode.SPECTATOR) {
             event.setCancelled(true);
         }
     }
@@ -75,10 +85,16 @@ public class modListener implements Listener {
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        if(GameManager.getGameStatus() == 1 && !(playerManager.getAtk().contains(player) || playerManager.getDef().contains(player))) {
+        if((config.get("lives."+player.getUniqueId())) == null) {
             LivesManager.addPlayer(player.getUniqueId());
         }
+
     }
+
+
+
+
+
 
     @EventHandler
     public void onPlayerRespawn(PlayerRespawnEvent event) {
@@ -97,6 +113,8 @@ public class modListener implements Listener {
             event.setRespawnLocation(location);
         }
     }
+
+
 
 
     public static void checkArmour(Player player) {

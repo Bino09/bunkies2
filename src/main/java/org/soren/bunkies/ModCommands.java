@@ -22,6 +22,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.soren.bunkies.managers.*;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Set;
 
@@ -37,7 +38,11 @@ public class ModCommands {
                         .then(Commands.argument("x", IntegerArgumentType.integer(0))
                                 .executes(context -> {
                                     int x = context.getArgument("x", int.class);
-                                    playerManager.genTeams(x);
+                                    try {
+                                        playerManager.genTeams(x);
+                                    } catch (IOException e) {
+                                        throw new RuntimeException(e);
+                                    }
                                     return Command.SINGLE_SUCCESS;
                                 })
                         ).build()
@@ -55,9 +60,12 @@ public class ModCommands {
         commands.register(
                 Commands.literal("StartGame")
                         .requires(src -> src.getSender().isOp())
+                        .then(Commands.argument("x", IntegerArgumentType.integer(1)))
                         .executes(ctx -> {
+                            int x = ctx.getArgument("x", int.class);
+
                             if (GameManager.getGameStatus() == 0) {
-                                GameManager.startGame();
+                                GameManager.startGame(x);
                             } else {
                                 Player player = (Player) ctx.getSource().getSender();
                                 player.sendMessage(Component.text("Game Already Started!"));
@@ -114,6 +122,14 @@ public class ModCommands {
                                         })
                                 )
                         ).build()
+        );
+        commands.register(
+                Commands.literal("RemovePlayer")
+                        .executes(ctx -> {
+
+
+                            return 1;
+                        }).build()
         );
         commands.register(
                 (Commands.literal("kit")
@@ -353,6 +369,54 @@ public class ModCommands {
                                             return 1;
                                         }))).build()
         );
+        commands.register(
+            (Commands.literal("setZone")
+                 .requires(src->src.getSender().isOp())
+                .then(Commands.literal("atk1")
+                        .executes(ctx->{
+
+                            Player player = (Player) ctx.getSource().getSender();
+                            Location atk1  = player.getLocation();
+                            config.set("zones.atk1", atk1);
+                            plugin.saveConfig();
+                            player.sendMessage(Component.text("Point saved successfully"));
+                            return 1;
+                        }))
+                .then(Commands.literal("atk2")
+                        .executes(ctx->{
+
+                            Player player = (Player) ctx.getSource().getSender();
+                            Location atk2  = player.getLocation();
+                            config.set("zones.atk2", atk2);
+                            plugin.saveConfig();
+                            player.sendMessage(Component.text("Point saved successfully"));
+
+
+                            return 1;
+                        }))
+
+                .then(Commands.literal("def1")
+                        .executes(ctx->{
+
+                            Player player = (Player) ctx.getSource().getSender();
+                            Location def1  = player.getLocation();
+                            config.set("zones.def1", def1);
+                            plugin.saveConfig();
+                            player.sendMessage(Component.text("Point saved successfully"));
+                            return 1;
+                        }))
+                .then(Commands.literal("def2")
+                        .executes(ctx->{
+
+                            Player player = (Player) ctx.getSource().getSender();
+                            Location def2  = player.getLocation();
+                            config.set("zones.def2", def2);
+                            plugin.saveConfig();
+                            player.sendMessage(Component.text("Point saved successfully"));
+
+
+                            return 1;
+                        }))).build());
 
     }
 

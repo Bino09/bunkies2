@@ -2,6 +2,7 @@ package org.soren.bunkies.managers;
 
 
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -20,7 +21,7 @@ public class playerManager {
     }
     private static Teams team = new Teams(new ArrayList<>(), new ArrayList<>());
 
-    public static Teams genTeams(int numberOfDefenders) {
+    public static Teams genTeams(int numberOfDefenders) throws IOException {
         List<Player> players = new ArrayList<>(Bukkit.getOnlinePlayers());
         LivesManager.startGame(players);
         StatManager.startGame(players);

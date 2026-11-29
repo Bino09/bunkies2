@@ -4,6 +4,8 @@ kits:
   users:
   kitsList: []
   kits:
+lives:
+
 warps:
   atk:
     ==: org.bukkit.Location
