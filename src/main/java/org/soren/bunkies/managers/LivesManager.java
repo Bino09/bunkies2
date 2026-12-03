@@ -50,12 +50,15 @@ public class LivesManager {
             player.setGameMode(GameMode.SURVIVAL);
         }
         if(amount == 0) {
+            config.set("lives."+uuid, life);
             player.setGameMode(GameMode.SPECTATOR);
             player.sendMessage(Component.text("You have been killed", TextColor.fromHexString("#f0bf3a")));
         }
-        life = amount;
-        config.set("lives."+uuid, life);
-        player.setGameMode(GameMode.SURVIVAL);
+        else {
+            life = amount;
+            config.set("lives." + uuid, life);
+            player.setGameMode(GameMode.SURVIVAL);
+        }
 
 
     }

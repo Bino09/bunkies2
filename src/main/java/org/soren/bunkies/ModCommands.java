@@ -60,7 +60,8 @@ public class ModCommands {
         commands.register(
                 Commands.literal("StartGame")
                         .requires(src -> src.getSender().isOp())
-                        .then(Commands.argument("x", IntegerArgumentType.integer(1)))
+                        .then(Commands.argument("x", IntegerArgumentType.integer(1))
+
                         .executes(ctx -> {
                             int x = ctx.getArgument("x", int.class);
 
@@ -71,7 +72,7 @@ public class ModCommands {
                                 player.sendMessage(Component.text("Game Already Started!"));
                             }
                             return 1;
-                        }).build()
+                        })).build()
         );
 
         commands.register(
@@ -124,14 +125,6 @@ public class ModCommands {
                         ).build()
         );
         commands.register(
-                Commands.literal("RemovePlayer")
-                        .executes(ctx -> {
-
-
-                            return 1;
-                        }).build()
-        );
-        commands.register(
                 (Commands.literal("kit")
                         .then(Commands.literal("save")
                                 .then(Commands.argument("kit name", StringArgumentType.word())
@@ -165,7 +158,8 @@ public class ModCommands {
                                             Location def1 = config.getLocation("zones.def1");
                                             Location def2 = config.getLocation("zones.def2");
                                             Player player1 = ((Player) ctx.getSource().getSender()).getPlayer();
-                                            if (playerManager.getAtk().contains(player1)) {
+                                            assert player1 != null;
+                                            if (config.getString("teams."+player1.getUniqueId()).equals("atk")) {
                                                 if((player.getBlockX() <= atk1.blockX() && player.getBlockX() >= atk2.blockX()) || (player.getBlockX() >= atk1.blockX() && player.getBlockX() <= atk2.blockX())) {
                                                     if((player.getBlockY() <= atk1.blockY() && player.getBlockY() >= atk2.blockY()) || (player.getBlockY() >= atk1.blockY() && player.getBlockY() <= atk2.blockY())) {
                                                         if((player.getBlockX() <= atk1.blockX() && player.getBlockX() >= atk2.blockX()) || (player.getBlockX() >= atk1.blockX() && player.getBlockX() <= atk2.blockX())) {
@@ -193,7 +187,7 @@ public class ModCommands {
                                                     player1.sendMessage(Component.text("Get in the Rekit Zone Chud"));
                                                 }
                                             }
-                                            if (playerManager.getDef().contains(player1)) {
+                                            if (config.getString("teams."+player1.getUniqueId()).equals("def")) {
                                                 if((player.getBlockX() <= def1.blockX() && player.getBlockX() >= def2.blockX()) || (player.getBlockX() >= def1.blockX() && player.getBlockX() <= def2.blockX())) {
                                                     if((player.getBlockY() <= def1.blockY() && player.getBlockY() >= def2.blockY()) || (player.getBlockY() >= def1.blockY() && player.getBlockY() <= def2.blockY())) {
                                                         if((player.getBlockX() <= def1.blockX() && player.getBlockX() >= def2.blockX()) || (player.getBlockX() >= def1.blockX() && player.getBlockX() <= def2.blockX())) {
@@ -285,6 +279,19 @@ public class ModCommands {
                                             ctx.getSource().getSender().sendMessage(message);
                                             return 1;
                                         }))
+                                .then(Commands.literal("blacklist")
+                                        .then(Commands.literal("add")
+                                                .requires(src -> src.getSender().isOp())
+                                                .then(Commands.argument("item", StringArgumentType.word())
+                                                        .executes(ctx -> {
+                                                            if (!(ctx.getSource().getSender() instanceof Player)) {
+                                                                return 0;
+                                                            }
+                                                            String item = ctx.getArgument("item", String.class);
+                                                            Component message = KitsManager.addBlacklistedItem(item, plugin);
+                                                            ctx.getSource().getSender().sendMessage(message);
+                                                            return 1;
+                                                        }))))
                         )
                         .build()
                 ));
@@ -327,6 +334,7 @@ public class ModCommands {
                 Commands.literal("teamlist")
                         .executes(ctx -> {
                             playerManager.listTeams((Player) ctx.getSource().getSender());
+                            ctx.getSource().getSender().sendMessage(Component.text("Command depreciated will be fixed at some point"));
                             return 1;
                         }).build()
         );

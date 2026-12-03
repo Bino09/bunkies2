@@ -53,12 +53,16 @@ public class modListener implements Listener {
 
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
+
         Player player = event.getPlayer();
         String playerName = player.getName();
         Player killer = player.getKiller();
-        if (playerManager.getAtk().contains(player)) {
+        String team = config.getString("teams."+player.getUniqueId());
+        assert killer != null;
+        String killerTeam = config.getString("teams."+killer.getUniqueId());
+        if (team.equals("atk")) {
 
-            if (playerManager.getDef().contains(killer)) {
+            if (killerTeam.equals("def")) {
                 assert killer != null;
                 killer.sendMessage(Component.text("Successful kill on " + playerName, TextColor.fromHexString("#5555FF")));
                 StatManager.updateDeaths(player);
@@ -67,9 +71,9 @@ public class modListener implements Listener {
 
             }
         }
-        if (playerManager.getDef().contains(player)) {
+        if (team.equals("def")) {
 
-            if (playerManager.getAtk().contains(killer)) {
+            if (killerTeam.equals("atk")) {
                 assert killer != null;
                 killer.sendMessage(Component.text("Successful kill on " + playerName, TextColor.fromHexString("#FF5555")));
                 LivesManager.validDeath(player.getUniqueId());
@@ -100,13 +104,14 @@ public class modListener implements Listener {
     public void onPlayerRespawn(PlayerRespawnEvent event) {
         FileConfiguration config = JavaPlugin.getPlugin(Bunkies2.class).getConfig();
         Player player = event.getPlayer();
-        if (playerManager.getAtk().contains(player)) {
+        String team = config.getString("teams."+player.getUniqueId());
+        if (team.equals("atk")) {
             Location location = config.getLocation("warps.atk");
 
             assert location != null;
             event.setRespawnLocation(location);
         }
-        if (playerManager.getDef().contains(player)) {
+        if (team.equals("def")) {
             Location location = config.getLocation("warps.def");
 
             assert location != null;
