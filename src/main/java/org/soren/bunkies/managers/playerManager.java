@@ -81,14 +81,14 @@ public class playerManager {
     public static void addDef(Player player) { //remove def add atk
         List<Player> def = getDef();
         def.add(player);
-        LivesManager.addPlayer(player.getUniqueId());
+
 
 
     }
     public static void addAtk(Player player) { //remove def add atk
         List<Player> atk = getAtk();
         atk.add(player);
-        LivesManager.addPlayer(player.getUniqueId());
+
 
 
     }

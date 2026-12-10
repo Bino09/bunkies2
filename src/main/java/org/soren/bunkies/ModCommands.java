@@ -340,6 +340,7 @@ public class ModCommands {
                                             Player player = resolver.resolve(ctx.getSource()).getFirst();
                                             TeamManager.addAtk(player);
                                             playerManager.addAtk(player);
+                                            LivesManager.addPlayer(player.getUniqueId());
                                             return 1;
                                         })))
                         .then(Commands.literal("def")
