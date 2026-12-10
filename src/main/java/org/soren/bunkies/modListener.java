@@ -30,7 +30,6 @@ import org.soren.bunkies.managers.*;
 
 
 public class modListener implements Listener {
-    static FileConfiguration config = JavaPlugin.getPlugin(Bunkies2.class).getConfig();
 
 
     @EventHandler
@@ -43,26 +42,22 @@ public class modListener implements Listener {
         if (GameManager.getGameStatus() == 0) {
             event.setCancelled(true);
         }
-        if (!(event.getDamager() instanceof Player attacker)) {
-            return;
-        }
-        if(attacker.getGameMode() == GameMode.SPECTATOR) {
-            event.setCancelled(true);
+        if (event.getEntity() instanceof Player player) {
+
+            if (player.getGameMode() == GameMode.SPECTATOR) {
+                event.setCancelled(true);
+            }
         }
     }
 
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
-
         Player player = event.getPlayer();
         String playerName = player.getName();
         Player killer = player.getKiller();
-        String team = config.getString("teams."+player.getUniqueId());
-        assert killer != null;
-        String killerTeam = config.getString("teams."+killer.getUniqueId());
-        if (team.equals("atk")) {
+        if (playerManager.getAtk().contains(player)) {
 
-            if (killerTeam.equals("def")) {
+            if (playerManager.getDef().contains(killer)) {
                 assert killer != null;
                 killer.sendMessage(Component.text("Successful kill on " + playerName, TextColor.fromHexString("#5555FF")));
                 StatManager.updateDeaths(player);
@@ -71,9 +66,9 @@ public class modListener implements Listener {
 
             }
         }
-        if (team.equals("def")) {
+        if (playerManager.getDef().contains(player)) {
 
-            if (killerTeam.equals("atk")) {
+            if (playerManager.getAtk().contains(killer)) {
                 assert killer != null;
                 killer.sendMessage(Component.text("Successful kill on " + playerName, TextColor.fromHexString("#FF5555")));
                 LivesManager.validDeath(player.getUniqueId());
@@ -89,10 +84,9 @@ public class modListener implements Listener {
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        if((config.get("lives."+player.getUniqueId())) == null) {
+        if(GameManager.getGameStatus() == 1 && !(playerManager.getAtk().contains(player) || playerManager.getDef().contains(player))) {
             LivesManager.addPlayer(player.getUniqueId());
         }
-
     }
 
 
@@ -104,14 +98,13 @@ public class modListener implements Listener {
     public void onPlayerRespawn(PlayerRespawnEvent event) {
         FileConfiguration config = JavaPlugin.getPlugin(Bunkies2.class).getConfig();
         Player player = event.getPlayer();
-        String team = config.getString("teams."+player.getUniqueId());
-        if (team.equals("atk")) {
+        if (playerManager.getAtk().contains(player)) {
             Location location = config.getLocation("warps.atk");
 
             assert location != null;
             event.setRespawnLocation(location);
         }
-        if (team.equals("def")) {
+        if (playerManager.getDef().contains(player)) {
             Location location = config.getLocation("warps.def");
 
             assert location != null;
