@@ -82,19 +82,6 @@ public class modListener implements Listener {
         }
     }
     @EventHandler
-    public void onPlayerJoin(PlayerJoinEvent event) {
-        Player player = event.getPlayer();
-        if(GameManager.getGameStatus() == 1 && !(playerManager.getAtk().contains(player) || playerManager.getDef().contains(player))) {
-            LivesManager.addPlayer(player.getUniqueId());
-        }
-    }
-
-
-
-
-
-
-    @EventHandler
     public void onPlayerRespawn(PlayerRespawnEvent event) {
         FileConfiguration config = JavaPlugin.getPlugin(Bunkies2.class).getConfig();
         Player player = event.getPlayer();

@@ -25,40 +25,48 @@ public class LivesManager {
         lives.put(uuid, 2);
     }
     public static void validDeath(UUID uuid) {
-
-        int life = lives.get(uuid);
-        life -= 1;
-        lives.remove(uuid);
-        lives.put(uuid, life);
+        if(lives.get(uuid) != null) {
+            int life = lives.get(uuid);
+            life -= 1;
+            lives.remove(uuid);
+            lives.put(uuid, life);
+        }
 
 
     }
     public static int getLives(UUID uuid) {
-       int numberLives = lives.get(uuid);
+        int numberLives = 0;
+        if(lives.get(uuid) != null) {
+            numberLives = lives.get(uuid);
+        }
+
 
         return numberLives;
     }
     public static void setLives(UUID uuid, int amount, Player player) {
-        int life = lives.get(uuid);
-        if(life < 0) {
-            life = amount;
-            lives.remove(uuid);
-            lives.put(uuid,life);
-            player.setGameMode(GameMode.SURVIVAL);
-        }
-        if(amount == 0) {
-            player.setGameMode(GameMode.SPECTATOR);
-            player.sendMessage(Component.text("You have been killed", TextColor.fromHexString("#f0bf3a")));
-        }
-        else {
-            life = amount;
-            lives.remove(uuid);
-            lives.put(uuid, life);
-            player.setGameMode(GameMode.SURVIVAL);
-        }
+        if (lives.get(uuid) != null) {
+            int life = lives.get(uuid);
+            if (life < 0) {
+                life = amount;
+                lives.remove(uuid);
+                lives.put(uuid, life);
+                player.setGameMode(GameMode.SURVIVAL);
+            }
+
+            if (amount == 0) {
+                player.setGameMode(GameMode.SPECTATOR);
+                lives.remove(uuid);
+                lives.put(uuid, amount);
+                player.sendMessage(Component.text("You have been killed", TextColor.fromHexString("#f0bf3a")));
+            } else {
+                life = amount;
+                lives.remove(uuid);
+                lives.put(uuid, life);
+                player.setGameMode(GameMode.SURVIVAL);
+            }
 
 
-
+        }
     }
 
 }

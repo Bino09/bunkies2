@@ -348,9 +348,11 @@ public class ModCommands {
                                         .executes(ctx -> {
                                             PlayerSelectorArgumentResolver resolver =
                                                     ctx.getArgument("player", PlayerSelectorArgumentResolver.class);
+
                                             Player player = resolver.resolve(ctx.getSource()).getFirst();
                                             TeamManager.addDef(player);
                                             playerManager.addDef(player);
+                                            LivesManager.addPlayer(player.getUniqueId());
                                             return 1;
                                         }))).build()
         );
