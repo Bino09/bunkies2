@@ -67,27 +67,8 @@ public class modListener implements Listener {
 
             return;
         }
-        UUID person1 = victim.getUniqueId();
-        UUID person2 = null;
-        if (person1.equals(tag.getVictimId())) {
-            person2 = tag.getAttackerId();
-        } else if (person1.equals(tag.getAttackerId())) {
-            person2 = tag.getVictimId();
-        }
 
-        if (person2 == null) {
-            return;
-        }
-
-
-
-
-
-
-        if (person2 == null) {
-            Bukkit.getLogger().warning("Attacker UUID is null!");
-            return;
-        }
+        UUID person2 = tag.getAttackerId();
 
         Player killer = Bukkit.getPlayer(person2);
 
@@ -109,7 +90,7 @@ public class modListener implements Listener {
         if (Bukkit.getScoreboardManager().getMainScoreboard().getTeam("def").hasPlayer(victim)) {
 
             if (Bukkit.getScoreboardManager().getMainScoreboard().getTeam("atk").hasPlayer(killer)) {
-                assert killer != null;
+
                 killer.sendMessage(Component.text("Successful kill on " + victimName, TextColor.fromHexString("#FF5555")));
                 LivesManager.validDeath(victim.getUniqueId());
                 StatManager.updateDeaths(victim);

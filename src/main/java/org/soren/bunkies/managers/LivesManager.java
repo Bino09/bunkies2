@@ -47,7 +47,7 @@ public class LivesManager {
     public static void setLives(UUID uuid, int amount, Player player) {
         if (lives.get(uuid) != null) {
             int life = lives.get(uuid);
-            if (life < 0) {
+            if (life <= 0) {
                 life = amount;
                 lives.remove(uuid);
                 lives.put(uuid, life);
