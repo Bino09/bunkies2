@@ -55,30 +55,32 @@ public class modListener implements Listener {
         Player player = event.getPlayer();
         String playerName = player.getName();
         Player killer = player.getKiller();
-        if (playerManager.getAtk().contains(player)) {
+        if(killer != null) {
+            if (Bukkit.getScoreboardManager().getMainScoreboard().getTeam("atk").hasPlayer(player)) {
 
-            if (playerManager.getDef().contains(killer)) {
-                assert killer != null;
-                killer.sendMessage(Component.text("Successful kill on " + playerName, TextColor.fromHexString("#5555FF")));
-                StatManager.updateDeaths(player);
-                StatManager.updateKills(killer);
-                LivesManager.validDeath(player.getUniqueId());
+                if (Bukkit.getScoreboardManager().getMainScoreboard().getTeam("def").hasPlayer(killer)) {
+                    assert killer != null;
+                    killer.sendMessage(Component.text("Successful kill on " + playerName, TextColor.fromHexString("#5555FF")));
+                    StatManager.updateDeaths(player);
+                    StatManager.updateKills(killer);
+                    LivesManager.validDeath(player.getUniqueId());
 
+                }
             }
-        }
-        if (playerManager.getDef().contains(player)) {
+            if (Bukkit.getScoreboardManager().getMainScoreboard().getTeam("def").hasPlayer(player)) {
 
-            if (playerManager.getAtk().contains(killer)) {
-                assert killer != null;
-                killer.sendMessage(Component.text("Successful kill on " + playerName, TextColor.fromHexString("#FF5555")));
-                LivesManager.validDeath(player.getUniqueId());
-                StatManager.updateDeaths(player);
-                StatManager.updateKills(killer);
+                if (Bukkit.getScoreboardManager().getMainScoreboard().getTeam("atk").hasPlayer(killer)) {
+                    assert killer != null;
+                    killer.sendMessage(Component.text("Successful kill on " + playerName, TextColor.fromHexString("#FF5555")));
+                    LivesManager.validDeath(player.getUniqueId());
+                    StatManager.updateDeaths(player);
+                    StatManager.updateKills(killer);
 
+                }
             }
-        }
-        if (LivesManager.getLives(player.getUniqueId()) <= 0) {
-            player.setGameMode(GameMode.SPECTATOR);
+            if (LivesManager.getLives(player.getUniqueId()) <= 0) {
+                player.setGameMode(GameMode.SPECTATOR);
+            }
         }
     }
     @EventHandler

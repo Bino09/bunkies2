@@ -18,8 +18,7 @@ import vg.civcraft.mc.namelayer.GroupManager;
 import vg.civcraft.mc.namelayer.group.Group;
 import vg.civcraft.mc.namelayer.permission.*;
 
-
-
+import java.util.UUID;
 
 
 public class TeamManager {
@@ -48,6 +47,7 @@ public class TeamManager {
     }
 
     public static void addDef(Player player) {
+        UUID uuid = player.getUniqueId();
         Group defnl = GroupManager.getGroup("def");
         Group atknl = GroupManager.getGroup("atk");
         try {
