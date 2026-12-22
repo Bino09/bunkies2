@@ -5,16 +5,17 @@ import com.destroystokyo.paper.event.player.PlayerArmorChangeEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 
+import net.minelink.ctplus.CombatTagPlus;
+import net.minelink.ctplus.Tag;
 import org.bukkit.*;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -26,7 +27,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scoreboard.Team;
 import org.soren.bunkies.managers.*;
 
-
+import java.util.UUID;
 
 
 public class modListener implements Listener {
@@ -50,38 +51,74 @@ public class modListener implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerDeath(PlayerDeathEvent event) {
-        Player player = event.getPlayer();
-        String playerName = player.getName();
-        Player killer = player.getKiller();
-        if(killer != null) {
-            if (Bukkit.getScoreboardManager().getMainScoreboard().getTeam("atk").hasPlayer(player)) {
 
-                if (Bukkit.getScoreboardManager().getMainScoreboard().getTeam("def").hasPlayer(killer)) {
-                    assert killer != null;
-                    killer.sendMessage(Component.text("Successful kill on " + playerName, TextColor.fromHexString("#5555FF")));
-                    StatManager.updateDeaths(player);
-                    StatManager.updateKills(killer);
-                    LivesManager.validDeath(player.getUniqueId());
-                    //this is a test
+        CombatTagPlus combatTagPlus = (CombatTagPlus) Bukkit.getPluginManager().getPlugin("CombatTagPlus");
 
-                }
+        Player victim = event.getEntity();
+        String victimName = victim.getName();
+
+        Tag tag = combatTagPlus.getTagManager()
+                .getTag(victim.getUniqueId());
+
+        if (tag.getAttackerId() == null) {
+            Bukkit.getLogger().warning("No combat tag");
+
+            return;
+        }
+        UUID person1 = victim.getUniqueId();
+        UUID person2 = null;
+        if (person1.equals(tag.getVictimId())) {
+            person2 = tag.getAttackerId();
+        } else if (person1.equals(tag.getAttackerId())) {
+            person2 = tag.getVictimId();
+        }
+
+        if (person2 == null) {
+            return;
+        }
+
+
+
+
+
+
+        if (person2 == null) {
+            Bukkit.getLogger().warning("Attacker UUID is null!");
+            return;
+        }
+
+        Player killer = Bukkit.getPlayer(person2);
+
+        if (killer == null) {
+            return;
+        }
+        if (Bukkit.getScoreboardManager().getMainScoreboard().getTeam("atk").hasPlayer(victim)) {
+
+            if (Bukkit.getScoreboardManager().getMainScoreboard().getTeam("def").hasPlayer(killer)) {
+
+                killer.sendMessage(Component.text("Successful kill on " + victimName, TextColor.fromHexString("#5555FF")));
+                StatManager.updateDeaths(victim);
+                StatManager.updateKills(killer);
+                LivesManager.validDeath(victim.getUniqueId());
+
+
             }
-            if (Bukkit.getScoreboardManager().getMainScoreboard().getTeam("def").hasPlayer(player)) {
+        }
+        if (Bukkit.getScoreboardManager().getMainScoreboard().getTeam("def").hasPlayer(victim)) {
 
-                if (Bukkit.getScoreboardManager().getMainScoreboard().getTeam("atk").hasPlayer(killer)) {
-                    assert killer != null;
-                    killer.sendMessage(Component.text("Successful kill on " + playerName, TextColor.fromHexString("#FF5555")));
-                    LivesManager.validDeath(player.getUniqueId());
-                    StatManager.updateDeaths(player);
-                    StatManager.updateKills(killer);
+            if (Bukkit.getScoreboardManager().getMainScoreboard().getTeam("atk").hasPlayer(killer)) {
+                assert killer != null;
+                killer.sendMessage(Component.text("Successful kill on " + victimName, TextColor.fromHexString("#FF5555")));
+                LivesManager.validDeath(victim.getUniqueId());
+                StatManager.updateDeaths(victim);
+                StatManager.updateKills(killer);
 
-                }
             }
-            if (LivesManager.getLives(player.getUniqueId()) <= 0) {
-                player.setGameMode(GameMode.SPECTATOR);
-            }
+        }
+        if (LivesManager.getLives(victim.getUniqueId()) <= 0) {
+            victim.setGameMode(GameMode.SPECTATOR);
         }
     }
     @EventHandler

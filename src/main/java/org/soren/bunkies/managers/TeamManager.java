@@ -14,9 +14,7 @@ import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 import org.soren.bunkies.Bunkies2;
 import org.soren.bunkies.modListener;
-import vg.civcraft.mc.namelayer.GroupManager;
-import vg.civcraft.mc.namelayer.group.Group;
-import vg.civcraft.mc.namelayer.permission.*;
+
 
 import java.util.UUID;
 
@@ -48,16 +46,6 @@ public class TeamManager {
 
     public static void addDef(Player player) {
         UUID uuid = player.getUniqueId();
-        Group defnl = GroupManager.getGroup("def");
-        Group atknl = GroupManager.getGroup("atk");
-        try {
-            atknl.removeMember(player.getUniqueId());
-        }
-        catch (Exception ignore){}
-
-        defnl.addMember(player.getUniqueId(), GroupManager.PlayerType.ADMINS);
-
-
         Location def1 = config.getLocation("warps.def1");
         Location defwarp = config.getLocation("warps.def");
         Team def = board.getTeam("def");
@@ -80,14 +68,6 @@ public class TeamManager {
     }
 
     public static void addAtk(Player player) {
-        Group defnl = GroupManager.getGroup("def");
-        try {
-            defnl.removeMember(player.getUniqueId());
-        }
-        catch (Exception ignore){}
-        Group atknl = GroupManager.getGroup("atk");
-        atknl.addMember(player.getUniqueId(), GroupManager.PlayerType.ADMINS);
-
         Location atk1 = config.getLocation("warps.atk1");
         Location atkwarp = config.getLocation("warps.atk");
 
@@ -113,27 +93,26 @@ public class TeamManager {
     public static void swapPlayer(Player player) {
         Team def = board.getTeam("def");
         Team atk = board.getTeam("atk");
-        Group defnl = GroupManager.getGroup("def");
-        Group atknl = GroupManager.getGroup("atk");
+
 
         if (def.hasPlayer(player)) {
             def.removePlayer(player);
-            defnl.removeMember(player.getUniqueId());
+
 
 
             addAtk(player);
-            atknl.addMember(player.getUniqueId(), GroupManager.PlayerType.ADMINS);
+
 
             playerManager.swapDef(player);
 
 
         } else if (atk.hasPlayer(player)) {
             atk.removePlayer(player);
-            atknl.removeMember(player.getUniqueId());
+
 
 
             addDef(player);
-            defnl.addMember(player.getUniqueId(), GroupManager.PlayerType.ADMINS);
+
 
             playerManager.swapAtk(player);
 

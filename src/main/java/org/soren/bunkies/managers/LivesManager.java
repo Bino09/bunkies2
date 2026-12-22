@@ -34,6 +34,7 @@ public class LivesManager {
 
 
     }
+
     public static int getLives(UUID uuid) {
         int numberLives = 0;
         if(lives.get(uuid) != null) {

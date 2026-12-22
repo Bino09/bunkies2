@@ -21,6 +21,8 @@ import org.bukkit.event.Event;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.soren.bunkies.managers.*;
+import net.minelink.ctplus.TagManager;
+import net.minelink.ctplus.CombatTagPlus;
 
 import java.util.List;
 import java.util.Set;
@@ -29,7 +31,8 @@ public class ModCommands {
 
 
     public static void register(Commands commands, Bunkies2 plugin) {
-                FileConfiguration config = JavaPlugin.getPlugin(Bunkies2.class).getConfig();
+        FileConfiguration config = JavaPlugin.getPlugin(Bunkies2.class).getConfig();
+        CombatTagPlus combatTagPlus = (CombatTagPlus) Bukkit.getPluginManager().getPlugin("CombatTagPlus");
 
         commands.register(
                 Commands.literal("genTeams")
@@ -143,6 +146,8 @@ public class ModCommands {
                                             if (!(ctx.getSource().getSender() instanceof Player)) {
                                                 return 0;
                                             }
+
+
                                             Location player = ctx.getSource().getLocation();
                                             Location atk1 = config.getLocation("zones.atk1");
                                             Location atk2 = config.getLocation("zones.atk2");
