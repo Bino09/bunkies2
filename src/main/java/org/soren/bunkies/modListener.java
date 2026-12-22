@@ -64,6 +64,7 @@ public class modListener implements Listener {
                     StatManager.updateDeaths(player);
                     StatManager.updateKills(killer);
                     LivesManager.validDeath(player.getUniqueId());
+                    //this is a test
 
                 }
             }
